@@ -1,0 +1,62 @@
+# Anamalai forest
+
+An explorable 3D forest inspired by Tamil Nadu's Anamalai hills. Built with Three.js, photographic material maps, and procedural vegetation.
+
+[Open the private forest](https://anamalai-forest.storyteller-kp.chatgpt.site)
+
+Start with [current status](docs/STATUS.md). Agents must read [AGENTS.md](AGENTS.md). Contributors should follow [the Git workflow](CONTRIBUTING.md).
+
+## Run locally
+
+Requirements: Python 3 to serve files, Node.js 22 or later for checks, and a browser with WebGL 2.
+
+```sh
+python -m http.server 8080 --directory dist
+```
+
+Open http://localhost:8080. There is no dependency installation or build step. All runtime textures and Three.js files are included. `dist/` is authored source and must remain tracked.
+
+## Check the project
+
+```sh
+npm test
+```
+
+This checks module syntax, local references, asset hashes, current text, the history backup, geometry, and instance buffers. It does not verify WebGL shader compilation, visual quality, or device frame rates.
+
+## Controls
+
+- Drag to look; WASD or arrow keys to walk; Shift for a faster pace.
+- On touch devices, use the movement circle.
+- Follow the trail starts a guided walk. Reset returns to the entrance.
+- Choose morning, mist, or evening, and High detail or Balanced.
+- H hides the controls. Sound is optional, synthesized ambience.
+
+## Scene and files
+
+The world contains 3,808 mature tree placements, 40,000 fern placements, 280,000 grass clumps with nine blades each, and 4,800 shrubs. Detail and visibility change with distance. These placement totals are not the number drawn in every frame.
+
+Trees use six variants and three detail levels. The material pipeline uses diffuse, normal, roughness, and leaf alpha maps. Postprocessing adds contact shading, depth-occluded light scattering, and tone mapping.
+
+| File | Purpose |
+| --- | --- |
+| `dist/forest.js` | Rendering, movement, controls, and audio |
+| `dist/lib/geometry.js` | Geometry and seeded tree placement |
+| `dist/lib/world.js` | Vegetation populations, detail selection, and scenery |
+| `dist/lib/materials.js` | Texture loading and material shaders |
+| `dist/lib/post.js` | Depth effects and tone mapping |
+| `dist/lib/atmosphere.js` | Sky and suspended particles |
+| `dist/assets/manifest.json` | Asset provenance, portable paths, and hashes |
+| `.openai/hosting.json` | Existing Site identity and static directory |
+
+## Accuracy and assets
+
+This is an imagined forest, not a mapped trail or botanical survey. The photographed Pachira foliage is a visual proxy, not a verified Anamalai-native species.
+
+Textures are CC0 assets from Poly Haven. See [asset sources](ASSET_SOURCES.md). Three.js r180 retains its [MIT license](dist/vendor/LICENSE). The only local vendor change is punctuation in two documentation comments; runtime code is unchanged.
+
+## History and releases
+
+[CHANGELOG.md](CHANGELOG.md) records changes. [Current status](docs/STATUS.md) records live code, validation evidence, repository sync, and next work. Update the affected documents in the same change as the code.
+
+The [original history bundle](history/README.md) preserves the first two source commits and the prototype tag. Future changes use normal Git history and pull requests. GitHub sync and Site deployment are separate actions.
