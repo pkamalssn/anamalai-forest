@@ -1,0 +1,12 @@
+{
+  "name": "anamalai-forest",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "node scripts/check-repo.mjs",
+    "test": "node scripts/check-repo.mjs && node scripts/check-scene.mjs"
+  }
+}

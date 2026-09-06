@@ -1,0 +1,18 @@
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.log
+coverage/
+test-results/
+playwright-report/
+recovered-forest/
+*.tar
+*.tar.gz
+*.zip
+*.bundle
+!history/pre-github.bundle
+# dist contains authored source and is intentionally tracked.

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#13231a">
+  <meta name="description" content="Walk through an imagined evergreen forest inspired by the Anamalai hills of Tamil Nadu. A real-time 3D experience.">
+  <title>Anamalai · A Tamil Nadu forest</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="forest" aria-label="Interactive 3D forest. Drag to look around. Use W A S D or arrow keys to walk." tabindex="0"></main>
+  <div id="shade" aria-hidden="true"></div>
+  <header class="identity">
+    <span class="eyebrow">TAMIL NADU · WESTERN GHATS</span>
+    <h1>Anamalai</h1>
+    <p lang="ta">ஆனைமலை</p>
+  </header>
+  <div class="top-controls">
+    <label class="select-wrap quality"><span class="sr-only">Graphics quality</span><select id="quality"><option value="high">High detail</option><option value="balanced">Balanced</option></select></label>
+    <label class="select-wrap"><span class="sr-only">Forest atmosphere</span><select id="atmosphere"><option value="morning">Morning light</option><option value="mist">Forest mist</option><option value="evening">Evening gold</option></select></label>
+    <button class="icon-button" id="hide-ui" title="Hide controls (H)" aria-label="Hide controls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </div>
+  <div id="loading" role="status"><span class="loading-mark"></span><p>Entering the forest</p><span id="load-detail">Growing the canopy…</span></div>
+  <div id="error" hidden role="alert"><h2>A little more graphics power needed</h2><p id="error-detail">This forest needs WebGL 2. Try opening it in an up-to-date Chrome, Safari, or Edge browser with hardware acceleration enabled.</p><button onclick="location.reload()">Try again</button></div>
+  <div class="bottom-ui">
+    <p class="hint" id="hint">Drag to look · WASD to walk · Shift for a quicker pace</p>
+    <nav class="toolbar" aria-label="Forest controls">
+      <button id="walk" class="primary" aria-pressed="false"><svg id="play-icon" viewBox="0 0 24 24" fill="currentColor"><path d="m9 5 11 7-11 7z"/></svg><span id="walk-label">Follow the trail</span></button>
+      <span class="divider"></span>
+      <button id="sound" aria-label="Enable forest sounds" aria-pressed="false" title="Forest sounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4 5 9H2v6h3l6 5V4Z"/><path id="sound-waves" d="m16 9 6 6m0-6-6 6"/></svg><span class="button-label">Sound</span></button>
+      <button id="reset" aria-label="Return to the start of the trail" title="Return to start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/></svg></button>
+      <button id="fullscreen" aria-label="Enter fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/></svg></button>
+    </nav>
+    <p class="footnote">An imagined forest, inspired by Anamalai. <span id="scene-count"></span></p>
+  </div>
+  <div id="joystick" aria-label="Touch movement control"><span id="stick"></span></div>
+  <button id="show-ui" class="icon-button" aria-label="Show controls" title="Show controls">↗</button>
+  <div id="toast" role="status"></div>
+  <noscript><div class="no-script">Enable JavaScript to explore this forest.</div></noscript>
+  <script type="module">
+    import('./forest.js').catch(error => {
+      console.error(error);
+      document.getElementById('loading').hidden = true;
+      document.getElementById('error').hidden = false;
+      document.getElementById('error-detail').textContent = 'The forest could not finish loading. Please reload, or try another browser with WebGL 2 enabled.';
+    });
+  </script>
+</body>
+</html>

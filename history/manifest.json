@@ -1,0 +1,10 @@
+{
+  "created": "2026-09-06",
+  "filename": "pre-github.bundle",
+  "sha256": "cfec82589800758e62cdaa5bce6f4d54b7bb3ffedaedb79638a88805a1597dfa",
+  "bytes": 11821285,
+  "refs": [
+    "afd83c38d9bc47e9c69bacfb613b29aefe004ea3 refs/heads/main",
+    "6f0d4ee81df759998a63d8a6096bd830a08965f6 refs/tags/v1-prototype"
+  ]
+}
