@@ -22,7 +22,7 @@ Open http://localhost:8080. There is no dependency installation or build step. A
 npm test
 ```
 
-This checks module syntax, local references, asset hashes, current text, the history backup, geometry, and instance buffers. It does not verify WebGL shader compilation, visual quality, or device frame rates.
+This checks module syntax, local references, asset hashes, current text, the history backup, geometry, instance buffers, and app startup and controls in a simulated runtime. It does not verify GPU shader compilation, visual quality, or device frame rates.
 
 ## Controls
 
@@ -34,9 +34,9 @@ This checks module syntax, local references, asset hashes, current text, the his
 
 ## Scene and files
 
-The world contains 3,808 mature tree placements, 40,000 fern placements, 280,000 grass clumps with nine blades each, and 4,800 shrubs. Detail and visibility change with distance. These placement totals are not the number drawn in every frame.
+The world contains 3,808 trees of mixed sizes, 18,000 fern placements, 140,000 grass clumps with nine blades each, and 6,200 shrubs. Detail and visibility change with distance. These placement totals are not the number drawn in every frame.
 
-Trees use six variants and three detail levels. The material pipeline uses diffuse, normal, roughness, and leaf alpha maps. Postprocessing adds contact shading, depth-occluded light scattering, and tone mapping.
+Trees use twelve variants and three detail levels with shared crown positions. High detail uses 4K bark and leaf color maps, a 4K leaf alpha map, and 2K bark, leaf and forest-floor surface maps. Balanced uses 1K maps. Analytic height fog adds distance haze, and the final pass applies tone mapping. The old screen-space light shafts have been removed.
 
 | File | Purpose |
 | --- | --- |
@@ -44,7 +44,8 @@ Trees use six variants and three detail levels. The material pipeline uses diffu
 | `dist/lib/geometry.js` | Geometry and seeded tree placement |
 | `dist/lib/world.js` | Vegetation populations, detail selection, and scenery |
 | `dist/lib/materials.js` | Texture loading and material shaders |
-| `dist/lib/post.js` | Depth effects and tone mapping |
+| `dist/lib/post.js` | Multisampling and tone mapping |
+| `dist/lib/fog.js` | World-space height fog |
 | `dist/lib/atmosphere.js` | Sky and suspended particles |
 | `dist/assets/manifest.json` | Asset provenance, portable paths, and hashes |
 | `.openai/hosting.json` | Existing Site identity and static directory |
@@ -58,5 +59,7 @@ Textures are CC0 assets from Poly Haven. See [asset sources](ASSET_SOURCES.md). 
 ## History and releases
 
 [CHANGELOG.md](CHANGELOG.md) records changes. [Current status](docs/STATUS.md) records live code, validation evidence, repository sync, and next work. Update the affected documents in the same change as the code.
+
+[Resume instructions](docs/RESUME.md) record the active task and recovery procedure. Agents checkpoint and push coherent work slices, at most 15 minutes apart during active editing. A chat interruption can still occur; the repo holds the task state needed to continue.
 
 The [original history bundle](history/README.md) preserves the first two source commits and the prototype tag. Future changes use normal Git history and pull requests. GitHub sync and Site deployment are separate actions.

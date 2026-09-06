@@ -4,12 +4,14 @@ import {createMaterials} from './lib/materials.js';
 import {createWorld} from './lib/world.js';
 import {createPost} from './lib/post.js';
 import {atmosphere} from './lib/atmosphere.js';
+import {installHeightFog} from './lib/fog.js';
 
 const $=id=>document.getElementById(id),clamp=THREE.MathUtils.clamp,TAU=Math.PI*2;
 const mobile=matchMedia('(pointer:coarse)').matches;
 const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
+installHeightFog();
 const scene=new THREE.Scene();
-scene.fog=new THREE.FogExp2('#aebaae',.0145);
+scene.fog=new THREE.FogExp2('#aebaae',.009);
 const camera=new THREE.PerspectiveCamera(mobile?68:63,innerWidth/innerHeight,.08,280);
 camera.rotation.order='YXZ';
 let renderer;
@@ -22,32 +24,41 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 $('forest').appendChild(renderer.domElement);
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();$('error').hidden=false;$('error-detail').textContent='The graphics connection paused. Close other graphics-heavy tabs, then reload the forest.';});
 const clockUniform={value:0},windUniform={value:1};
-const sun=new THREE.DirectionalLight('#fff2d3',3.0);
+const sun=new THREE.DirectionalLight('#fff2d3',2.25);
 sun.position.set(-33,46,-45);sun.target.position.set(0,0,0);sun.castShadow=true;
 sun.shadow.mapSize.set(mobile?2048:4096,mobile?2048:4096);
 Object.assign(sun.shadow.camera,{left:-44,right:44,top:48,bottom:-48,near:1,far:150});
 sun.shadow.bias=-.00015;sun.shadow.normalBias=.038;sun.shadow.radius=2;
 scene.add(sun,sun.target);
-const hemi=new THREE.HemisphereLight('#c6d4d0','#484438',1.35);scene.add(hemi);
+const hemi=new THREE.HemisphereLight('#c6d4d0','#484438',1.65);scene.add(hemi);
 const bounce=new THREE.DirectionalLight('#a9b796',.18);bounce.position.set(12,6,22);scene.add(bounce);
 const sky=atmosphere(scene,clockUniform,mobile);
-const materials=await createMaterials(renderer,clockUniform,windUniform,(n,total)=>$('load-detail').textContent=`Loading forest textures · ${n} / ${total}`);
+const materials=await createMaterials(renderer,clockUniform,windUniform,(n,total)=>$('load-detail').textContent=`Loading forest textures · ${n} / ${total}`,mobile);
 const world=await createWorld(scene,materials,mobile,message=>$('load-detail').textContent=message);
 const trees=world.trees;
 const post=createPost(renderer,camera,mobile);
 const modes={
- morning:{fog:'#aebaae',density:.0145,sun:'#fff2d3',power:3,sky:'#c6d4d0',ambient:1.35,exposure:1.13,beam:.019,wind:1,pos:[-33,46,-45],skyTop:'#9fb4b4'},
- mist:{fog:'#aebcba',density:.03,sun:'#d5e2e0',power:1.1,sky:'#c8d6d1',ambient:1.48,exposure:1.05,beam:.006,wind:.55,pos:[-30,51,-42],skyTop:'#a7b9b9'},
- evening:{fog:'#b4af94',density:.017,sun:'#ffd29b',power:3.6,sky:'#b4bcb6',ambient:1.05,exposure:1.1,beam:.026,wind:.85,pos:[-43,33,-45],skyTop:'#a5b8b8'}
+ morning:{fog:'#aebaae',density:.009,sun:'#fff2d3',power:2.25,sky:'#c6d4d0',ambient:1.65,exposure:1.08,wind:1,pos:[-33,46,-45],skyTop:'#9fb4b4'},
+ mist:{fog:'#aebcba',density:.027,sun:'#d5e2e0',power:1.05,sky:'#c8d6d1',ambient:1.65,exposure:1.05,wind:.55,pos:[-30,51,-42],skyTop:'#a7b9b9'},
+ evening:{fog:'#b4af94',density:.012,sun:'#ffd29b',power:2.65,sky:'#b4bcb6',ambient:1.4,exposure:1.08,wind:.85,pos:[-43,33,-45],skyTop:'#a5b8b8'}
 };
 let chosenMode=modes.morning;
 let qualityChoice=mobile?'balanced':'high';
+let qualityRevision=0,manualQuality=false;
 $('quality').value=qualityChoice;
 function applyQuality(){
- const balanced=qualityChoice==='balanced';pixelRatio=Math.min(devicePixelRatio,balanced?(mobile?.9:1.05):(mobile?1.25:1.7));
+ const revision=++qualityRevision,requested=qualityChoice;
+ const balanced=requested==='balanced';pixelRatio=Math.min(devicePixelRatio,balanced?(mobile?.9:1.05):(mobile?1.25:2));
  renderer.setPixelRatio(pixelRatio);post.resize();world.setQuality(balanced?.8:1);world.update(camera,true);renderer.shadowMap.needsUpdate=true;
+ return materials.setDetail(requested).then(()=>{
+  if(revision!==qualityRevision)return;
+  renderer.shadowMap.needsUpdate=true;
+  world.stats.quality=requested;
+ }).catch(()=>{
+  if(revision===qualityRevision)toast('Some detail textures could not load. Current textures are still available.');
+ });
 }
-$('quality').addEventListener('change',()=>{qualityChoice=$('quality').value;applyQuality();});
+$('quality').addEventListener('change',()=>{manualQuality=true;qualityChoice=$('quality').value;applyQuality();});
 $('atmosphere').addEventListener('change',()=>{chosenMode=modes[$('atmosphere').value];shadowCenter.set(1e6,0,1e6);interact();});
 let yaw=0,pitch=.045,targetYaw=0,targetPitch=.045,autoWalk=false,travelDirection=-1;
 let guidedZ=31,lookOffset=0,dragging=false,hasInteracted=false;
@@ -151,9 +162,9 @@ document.addEventListener('visibilitychange',()=>{
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);post.resize();world.update(camera,true);renderer.shadowMap.needsUpdate=true;}
 window.addEventListener('resize',resize);
 reset();camera.rotation.set(pitch,yaw,0,'YXZ');
-applyQuality();
+await applyQuality();
 $('scene-count').textContent=world.stats.trees.toLocaleString()+' trees';
-const shadowCenter=new THREE.Vector3(1e6,0,1e6),sunPoint=new THREE.Vector3();
+const shadowCenter=new THREE.Vector3(1e6,0,1e6);
 function shadowUpdate(){
  if(shadowCenter.distanceToSquared(camera.position)>36){
   shadowCenter.set(camera.position.x,0,camera.position.z);sun.target.position.copy(shadowCenter);sun.position.copy(shadowCenter).add(new THREE.Vector3(...chosenMode.pos));
@@ -176,7 +187,6 @@ function animate(now){
  hemi.color.lerp(hemiColor.set(chosenMode.sky),blend);hemi.intensity=THREE.MathUtils.lerp(hemi.intensity,chosenMode.ambient,blend);
  sky.uniforms.horizon.value.copy(scene.fog.color);sky.uniforms.top.value.lerp(fogColor.set(chosenMode.skyTop),blend);sky.uniforms.sunDirection.value.set(...chosenMode.pos).normalize();
  post.uniforms.exposure.value=THREE.MathUtils.lerp(post.uniforms.exposure.value,chosenMode.exposure,blend);
- post.uniforms.shafts.value=THREE.MathUtils.lerp(post.uniforms.shafts.value,chosenMode.beam,blend);
  windUniform.value=reducedMotion?0:chosenMode.wind;
  let moving=false;
  if(autoWalk){
@@ -201,10 +211,10 @@ function animate(now){
  camera.position.y=THREE.MathUtils.lerp(camera.position.y,desiredY,1-Math.exp(-dt*10));yaw=THREE.MathUtils.lerp(yaw,targetYaw,1-Math.exp(-dt*12));pitch=THREE.MathUtils.lerp(pitch,targetPitch,1-Math.exp(-dt*12));camera.rotation.set(pitch,yaw,0,'YXZ');
  if(now-lastPopulationUpdate>450){if(world.update(camera))renderer.shadowMap.needsUpdate=true;lastPopulationUpdate=now;}
  shadowUpdate();sky.sky.position.copy(camera.position);
- camera.updateMatrixWorld();sunPoint.copy(camera.position).addScaledVector(sky.uniforms.sunDirection.value,190).project(camera);post.uniforms.sunUV.value.set(sunPoint.x*.5+.5,sunPoint.y*.5+.5);
+ camera.updateMatrixWorld();
  post.render(scene);
  if(!qualitySettled&&elapsed>8){frames++;frameTotal+=raw;if(frames>=100){
-  if(frameTotal/frames>.045&&qualityChoice==='high'){qualityChoice='balanced';$('quality').value=qualityChoice;applyQuality();toast('Balanced detail enabled for smoother movement');}
+  if(frameTotal/frames>.045&&qualityChoice==='high'&&!manualQuality){qualityChoice='balanced';$('quality').value=qualityChoice;applyQuality();toast('Balanced detail enabled for smoother movement');}
   qualitySettled=true;
  }}
  world.stats.triangles=renderer.info.render.triangles;

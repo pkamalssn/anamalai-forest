@@ -37,7 +37,7 @@ class GeometryBuilder {
     const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(...rotation));
     const b=this.p.length/3;
     const normal=new THREE.Vector3(0,1,0).applyQuaternion(q);
-    const leafUV=(side,t)=>[(286-78*t+side*54)/1024,1-(370-321*t-side*13)/1024];
+    const leafUV=(side,t)=>[(294-89*t+side*59)/1024,1-(391-343*t-side*15)/1024];
     if(detail===0){
       for(const [side,t] of [[0,0],[-1,.53],[1,.53],[0,1]]){
         const p=new THREE.Vector3(side*width*.5,0,t*length-length*.44).applyQuaternion(q).add(position);
@@ -61,56 +61,68 @@ class GeometryBuilder {
 }
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 
+export const TREE_VARIANTS=12;
+
 export function treeGeometry(variant,lod=0){
-  const rng=random(7851+variant*397);const r=(a,b)=>a+rng()*(b-a);
+  const rng=random(7851+variant*397),roots=random(933+variant);
+  const r=(a,b)=>a+rng()*(b-a);
   const wood=new GeometryBuilder(),foliage=new GeometryBuilder();
-  const h=r(20,29),radius=r(.38,.68),bend=r(-1.7,1.7),bendZ=r(-1.2,1.2);
-  const sides=lod===0?12:lod===1?8:5,segments=lod===0?14:lod===1?9:5;
-  const trunk=[V(0,0,0),V(bend*.1,h*.2,bendZ*.08),V(bend*.5,h*.57,bendZ*.5),V(bend,h,bendZ)];
-  wood.tube(trunk,[radius*1.45,radius,radius*.6,.075],sides,segments,.16);
-  if(lod<2){
-    for(let j=0;j<7;j++){
-      const a=j/7*Math.PI*2+r(-.2,.2),length=r(1.7,3.4);
-      const pts=[V(Math.cos(a)*radius*.4,r(1.6,2.8),Math.sin(a)*radius*.4),V(Math.cos(a)*radius*.9,.55,Math.sin(a)*radius*.9),V(Math.cos(a)*length*.6,.17,Math.sin(a)*length*.6),V(Math.cos(a)*length,.02,Math.sin(a)*length)];
-      wood.tube(pts,[radius*.3,radius*.37,radius*.15,.015],lod===0?7:5,lod===0?9:5,.22);
+  const form=variant%4,h=16+form*4+r(-1.5,2),radius=.24+form*.12+r(0,.12);
+  const bend=r(-3.3,3.3),bendZ=r(-2.6,2.6),fork=variant%3===0;
+  const sides=lod===0?16:lod===1?9:5,segments=lod===0?18:lod===1?10:5;
+  const trunk=[V(0,0,0),V(bend*.12,h*.18,bendZ*.16),V(bend*.65,h*.52,bendZ*.57),V(bend,h,bendZ)];
+  wood.tube(trunk,[radius*1.7,radius,radius*.54,.032],sides,segments,.14);
+  // Root randomness is separate so every detail level keeps the same crown.
+  for(let j=0;j<7;j++){
+    const a=j/7*Math.PI*2+(roots()-.5)*.6,length=1.3+roots()*2.1;
+    const pts=[V(Math.cos(a)*radius*.35,1+roots()*1.2,Math.sin(a)*radius*.35),V(Math.cos(a)*radius,.4,Math.sin(a)*radius),V(Math.cos(a)*length*.6,.13,Math.sin(a)*length*.6),V(Math.cos(a)*length,.005,Math.sin(a)*length)];
+    if(lod<2)wood.tube(pts,[radius*.27,radius*.4,radius*.11,.006],lod===0?8:5,lod===0?9:5,.18);
+  }
+  const anchors=[];
+  for(let b=0;b<10;b++){
+    const a=b*2.399+r(-.55,.55),level=.32+b*.052;
+    const reach=r(3.4,6.8)*(b>6?.75:1),spread=fork&&b<2?1.3:1;
+    const start=V(bend*level*.8,h*level,bendZ*level);
+    const elbow=start.clone().add(V(Math.cos(a)*reach*.48,r(.5,2.3),Math.sin(a)*reach*.48));
+    const tip=start.clone().add(V(Math.cos(a)*reach*spread,r(2.4,4.6),Math.sin(a)*reach*spread));
+    const baseRadius=radius*(fork&&b<2?.7:.29);
+    wood.tube([start,elbow,tip],[baseRadius,baseRadius*.6,.024],lod===0?8:5,lod===0?10:5,.06);
+    for(let t=0;t<6;t++){
+      const angle=a+r(-1.6,1.6),length=r(1.15,2.25);
+      const origin=tip.clone().lerp(elbow,t%3*.12);
+      const end=origin.clone().add(V(Math.cos(angle)*length,r(-.2,.95),Math.sin(angle)*length));
+      anchors.push(end.toArray());
+      if(lod<2)wood.tube([origin,origin.clone().lerp(end,.55).add(V(0,.18,0)),end],[.027,.016,.002],lod===0?5:3,lod===0?5:3);
+      // All levels consume the same random sequence and retain the same anchors.
+      for(let i=0;i<24;i++){
+        const along=.15+(i>>1)/12*.95,side=i%2?1:-1;
+        const leafAngle=angle+side*r(.65,1.25),leafLength=r(.29,.54);
+        const p=origin.clone().lerp(end,along).add(V(Math.cos(leafAngle)*leafLength*.44,r(-.1,.12),Math.sin(leafAngle)*leafLength*.44));
+        const rotation=[r(-.55,.5),Math.PI/2-leafAngle,r(-.45,.45)];
+        const width=leafLength*r(.37,.53),brightness=r(.82,1.12);
+        const stride=lod===0?1:lod===1?2:5;
+        if(i%stride===0){
+          const scale=lod===0?1:lod===1?1.3:1.8;
+          foliage.leaf(p,rotation,leafLength*scale,width*scale,lod===0?2:lod===1?1:0,[brightness*.93,brightness,brightness*.84]);
+        }
+      }
     }
   }
-  const leafTargets=[];
-  for(let b=0;b<9;b++){
-    const a=b*2.399+r(-.3,.3),level=.44+b*.05,reach=r(3.4,6.1)*(b>6?.8:1);
-    const start=V(bend*level,h*level,bendZ*level);
-    const mid=V(start.x+Math.cos(a)*reach*.42,start.y+r(1.1,2.9),start.z+Math.sin(a)*reach*.42);
-    const tip=V(start.x+Math.cos(a)*reach,start.y+r(3.2,5.3),start.z+Math.sin(a)*reach);
-    if(lod<2||b%2===0)wood.tube([start,mid,tip],[radius*(.34-(b/9)*.12),radius*.14,.022],lod===0?7:5,lod===0?9:4,.08);
-    for(let t=0;t<5;t++){
-      const angle=a+r(-1.4,1.4),length=r(1.2,2.8),end=tip.clone().add(V(Math.cos(angle)*length,r(-.7,1.35),Math.sin(angle)*length));
-      if(lod===0)wood.tube([tip,tip.clone().lerp(end,.55).add(V(0,.14,0)),end],[.045,.026,.005],4,4);
-      leafTargets.push({p:end,a:angle});
-    }
-  }
-  for(const target of leafTargets){
-    const count=lod===0?28:lod===1?13:5;
-    for(let i=0;i<count;i++){
-      const a=r(0,Math.PI*2),distance=Math.sqrt(rng())*(lod===0?1.35:1.55);
-      const p=target.p.clone().add(V(Math.cos(a)*distance,r(-.7,.8),Math.sin(a)*distance));
-      const s=lod===0?r(.27,.52):lod===1?r(.38,.72):r(.7,1.05);
-      const brightness=r(.68,1.15);
-      foliage.leaf(p,[r(-.7,.7),r(0,Math.PI*2),r(-.8,.8)],s,s*r(.35,.58),lod===0?2:lod===1?1:0,[brightness*.84,brightness,brightness*.72]);
-    }
-  }
-  return {wood:wood.geometry(),leaves:foliage.geometry(),height:h,radius,leafCount:leafTargets.length*(lod===0?28:lod===1?13:5)};
+  return {wood:wood.geometry(),leaves:foliage.geometry(),height:h,radius,anchors,
+    leafCount:60*Math.ceil(24/(lod===0?1:lod===1?2:5))};
 }
 
 export function fernGeometry(detail=1){
   const g=new GeometryBuilder(),rng=random(117);const fronds=detail?9:6;
   for(let f=0;f<fronds;f++){
     const a=f/fronds*Math.PI*2+rng()*.35,length=.65+rng()*.5;
-    const point=t=>V(Math.cos(a)*t*length,.08+Math.sin(t*Math.PI*.79)*(.58+rng()*.025),Math.sin(a)*t*length);
+    const arch=.43+rng()*.19;
+    const point=t=>V(Math.cos(a)*t*length,.08+Math.sin(t*Math.PI*.83)*arch,Math.sin(a)*t*length);
     if(detail)g.tube([point(0),point(.4),point(.7),point(1)],[.009,.008,.004,.001],3,7);
     const pairs=detail?17:10;
     for(let j=1;j<=pairs;j++){
       const t=j/(pairs+1),p=point(t),leafLength=(.035+.19*Math.sin(t*Math.PI))*(1-t*.32);
-      for(const side of [-1,1])g.leaf(p,[.07,a+side*1.04,side*.18],leafLength,leafLength*.21,0,[.7+rng()*.25,.85+rng()*.15,.52+rng()*.15]);
+      for(const side of [-1,1])g.leaf(p,[.07,a+side*1.04,side*.18],leafLength,leafLength*.29,1,[.84+rng()*.12,.9+rng()*.1,.72+rng()*.12]);
     }
   }
   return g.geometry();
@@ -119,12 +131,12 @@ export function fernGeometry(detail=1){
 export function grassGeometry(blades=9){
   const rng=random(818),g=new GeometryBuilder();
   for(let i=0;i<blades;i++){
-    const a=rng()*Math.PI*2,len=.24+rng()*.53,bend=.1+rng()*.28,wide=.009+rng()*.018;
+    const a=rng()*Math.PI*2,len=.12+rng()*.36,bend=.08+rng()*.2,wide=.009+rng()*.016;
     const x=(rng()-.5)*.17,z=(rng()-.5)*.17,base=g.p.length/3;
     for(let j=0;j<=3;j++){
       const t=j/3,cx=x+Math.cos(a)*bend*t*t,cz=z+Math.sin(a)*bend*t*t,y=len*t;
       const w=wide*(1-t);
-      for(const s of [-1,1])g.vertex([cx+Math.sin(a)*w*s,y,cz-Math.cos(a)*w*s],[Math.cos(a)*.45,.45,Math.sin(a)*.45],[(s+1)/2,t],[.44+t*.2,.52+t*.28,.28+t*.11]);
+      for(const s of [-1,1])g.vertex([cx+Math.sin(a)*w*s,y,cz-Math.cos(a)*w*s],[Math.cos(a)*.24,.94,Math.sin(a)*.24],[(s+1)/2,t],[.53+t*.2,.65+t*.25,.35+t*.15]);
       if(j<3){const b=base+j*2;g.tri(b,b+2,b+1);g.tri(b+1,b+2,b+3);}
     }
   }
@@ -156,13 +168,16 @@ export function generateTreePlacements(count=3808){
     const m=new THREE.Matrix4().compose(V(x,tree.y,z),new THREE.Quaternion().setFromAxisAngle(V(0,1,0),angle),V(scale,scale*(.92+rng()*.16),scale));tree.matrix=m;trees.push(tree);
     const key=`${Math.floor(x/cell)},${Math.floor(z/cell)}`;if(!grid.has(key))grid.set(key,[]);grid.get(key).push(tree);
   };
-  for(const [x,z,s,v] of [[-3.5,23,1.2,2],[5.9,15,1.18,1],[-4.7,7,1.25,4],[5,-5,1.06,0],[-6,-19,1.3,3],[5.8,-32,1.15,5]])add(x,z,s,v,rng()*6.28);
+  for(const [x,z,s,v] of [[-3.9,23,.94,3],[6.4,15,.96,7],[-4.7,7,1.04,6],[5,-5,.9,4],[-6,-19,1.06,11],[5.8,-32,.95,9]])add(x,z,s,v,rng()*6.28);
   for(let i=0;trees.length<count&&i<count*80;i++){
     const x=(rng()-.5)*320,z=(rng()-.5)*320;
     if(Math.hypot(x,z)>158||Math.abs(x-pathX(z))<2.15)continue;
     const gx=Math.floor(x/cell),gz=Math.floor(z/cell);let clear=true;
     for(let a=-1;a<=1&&clear;a++)for(let b=-1;b<=1&&clear;b++)for(const t of grid.get(`${gx+a},${gz+b}`)||[])if((x-t.x)**2+(z-t.z)**2<7.5){clear=false;break;}
-    if(clear)add(x,z,.66+rng()*.48,Math.floor(rng()*6),rng()*Math.PI*2);
+    if(clear){
+      const age=rng(),scale=age<.32?.32+rng()*.24:age<.78?.6+rng()*.3:.94+rng()*.24;
+      add(x,z,scale,Math.floor(rng()*TREE_VARIANTS),rng()*Math.PI*2);
+    }
   }
   return trees;
 }
