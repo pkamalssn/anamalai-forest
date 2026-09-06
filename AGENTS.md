@@ -40,6 +40,8 @@
 - If a connection is unavailable, record the exact unsynced commit and use the existing private Sites source remote when available. Report which destination remains unsynced.
 - Before context compaction or a session handoff, record the task, current branch and commit, completed work, remaining defects, validation, remote sync state, and the next concrete action. Keep this short and factual.
 - Resume from files and remote evidence. Never restart or regenerate completed work solely because the chat ended. Never promise uninterrupted execution or unlimited context.
+- Keep recovery output short. Do not print binary/base64 payloads or full remote trees into the conversation. Reuse existing blob hashes; batch text changes into one Git tree when using the connector.
+- Once the requested slice is saved and verified, deliver its live URL and PR promptly. Avoid another broad investigation unless a concrete defect remains.
 
 - Push the branch and use a PR after the initial repository import. Do not merge without authorization already present in the task or conversation.
 - Keep the initial import exception narrow: importing the existing project into the new private repo is authorized.

@@ -2,38 +2,32 @@
 
 Updated: 6 September 2026.
 
-## Task
+## Delivery
 
-Recover the interrupted fidelity pass, finish the fog and material integration, preserve all work in the private GitHub repository, and keep a usable handoff. User wants a realistic explorable Anamalai-inspired forest, no em dashes, and concise factual writing.
+- Private forest: https://anamalai-forest.storyteller-kp.chatgpt.site
+- Live version: 5, successfully published at 04:18 UTC on 6 September 2026.
+- Live source: `1d3e233578f70de615624f98bc5c2340fc20d8b8`.
+- Review: https://github.com/pkamalssn/anamalai-forest/pull/1 (draft, unmerged).
+- Branch: `fix/forest-fidelity`. Checkout: `/workspace/sites/anamalai-forest`.
+- GitHub release checkpoint: `0d4719e268188b6eb61f3cda7751dc603e8fbff8`.
+- Its 61 files match the live source exactly, including paths, modes and blob hashes. Root tree: `14b5e70905e36a22d85ecb10e50713b0f23930a8`. Later documentation commits do not change the live app.
 
-## Recovery checkpoint
+## What is finished
 
-- Checkout: `/workspace/sites/anamalai-forest`.
-- Branch: `fix/forest-fidelity`.
-- Original history through `6a348ad` survives locally. The first two releases also survive in `history/pre-github.bundle`.
-- Recovered changes: `geometry.js`, `materials.js`, `world.js`, `post.js`, new `fog.js`, updated texture manifest, and eleven higher-resolution texture files.
-- GitHub `main` at recovery: `7954e095d8eac4ad2b8fc0aa6e52c200bf567601`. It contains only the initial README. Privacy was verified as private through the connector.
-- Live Site: version 4, source `538c7466026b7278bb9b8a91c8807209e2da9d8e`, deployment verified successful. Existing project ID is in `.openai/hosting.json`. Owner-only access verified. Do not create another Site.
-- The original screenshot was recovered and inspected: Leon Lin, @LexnLin, linking to `https://verdant-forest.lexn8.chatgpt.site`. It shows an upward canopy view with irregular branch silhouettes and depth. The reference was supplied as a screenshot, not measured against the new rendering. Do not claim parity.
+The interrupted fidelity update is recovered, integrated, published privately and copied to GitHub. It includes world-space height fog, eleven higher-resolution textures, twelve tree forms, matching leaf shadows, working detail selection and corrected tree bounds. Final review also fixed stale tree visibility when the camera tilts up or down. That regression check failed before the fix and passes now.
 
-## Completed integration
-
-1. Removed obsolete post uniforms from `forest.js` and installed height fog.
-2. Connected mobile startup and quality controls to 1K/4K texture selection. Cancelled stale texture changes and respected manual quality selection.
-3. Checked all twelve tree variants and crown consistency across three detail levels.
-4. Updated README, asset sources and changelog. Added desktop/mobile app simulation covering startup, frames, atmospheres, guided walking, reset and quality switching.
-5. Recovery checkpoint `651289d0ffb1df71341bd4c8dc161eb2b7f83284` is verified on the private Sites source remote. It preserves the interrupted work before integration repairs.
-6. Integration checkpoint `64e799f89e85e18562f8b68ccb97bfcb474c9c59` is saved as Site version 3, unpublished. Final review corrected visibility bounds to follow each tree's geometry and scale.
-7. Version 4 includes the visibility correction and was privately published at 03:57 UTC on 6 September 2026. `docs/STATUS.md` records the exact version and deployment IDs.
+Repository, geometry and desktop/mobile app simulations pass. All 27 texture hashes pass. The simulations do not render pixels. GPU shader compilation, reference parity and device frame rates remain unverified; the plain static project has no supported supervised browser preview in this environment.
 
 ## Next action
 
-Current delivery: final review reproduced a camera-pitch culling defect. `world.js` now refreshes tree visibility when looking up or down; the new regression check failed before this fix. Run the checks, commit and push this correction to the existing private Sites source, then publish it. GitHub transfer of the earlier `faf679f` tree is running; finish that branch and PR, then add this correction and the final handoff as a follow-up commit. Do not restart the asset import.
+Do not repeat the recovery or asset import. Read the current PR and `docs/STATUS.md`, then handle the user's next feedback. Visual acceptance requires inspecting the published forest on a real browser/device. Record device, viewport, quality, atmosphere and camera view before making a visual claim. Keep the PR unmerged until authorized.
 
-Original GitHub import is complete and verified at `83b2d33f3a1b2e9a3d68cafd305abcc476f33362` on `main`. Finish the fidelity branch and PR. Repository and scene checks, all 27 texture decodes, and desktop/mobile app simulations passed. GPU shader compilation, appearance, frame rates and reference comparison are unverified. Plain static assets have no supported supervised browser preview in this environment. Keep live and saved versions distinct.
+Reference: Leon Lin, @LexnLin, https://verdant-forest.lexn8.chatgpt.site. The recovered screenshot shows an upward canopy view with irregular branches and depth. It has not been measured against this release.
 
-The GitHub connector imported the source through its Git-data API because the shell has no GitHub credential. GitHub and Sites therefore have different commit ancestry; verify matching file trees rather than claiming identical commit IDs. Do not force-push either remote to align them. The original commits remain in the history bundle and Sites source history.
+## Recovery rules
 
-## Resuming after interruption
+Read `AGENTS.md`, inspect Git status and both remotes, and preserve existing work. Use the same Site ID from `.openai/hosting.json`; keep the Site and repository private. Update this handoff and push each coherent slice, at most 15 minutes apart. Verify the remote copy before claiming it is saved.
 
-Read this file, `docs/STATUS.md`, and `AGENTS.md`. Inspect Git status and both remotes before editing. Preserve uncommitted files. Continue the first unfinished item above. Update this file and push a checkpoint after each coherent slice, or at most 15 minutes of active editing.
+The GitHub connector imported through Git-data APIs because the shell has no GitHub credential. GitHub and Sites have different commit ancestry. Compare file trees; do not force-push to align commit IDs. The original import is complete on GitHub `main` at `83b2d33f3a1b2e9a3d68cafd305abcc476f33362`. The original source history survives on the private Sites remote; `history/pre-github.bundle` also preserves the first two releases.
+
+If the chat reaches its maximum length, start a fresh chat in this project and ask it to resume from this file and PR #1. Usage resets cannot be relied on to reopen a conversation that the app reports as full. Work continuity comes from the saved source and this handoff.
