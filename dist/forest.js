@@ -5,6 +5,7 @@ import {createWorld} from './lib/world.js';
 import {createPost} from './lib/post.js';
 import {atmosphere} from './lib/atmosphere.js';
 import {installHeightFog} from './lib/fog.js';
+import {createLightShafts} from './lib/lightshafts.js';
 
 const $=id=>document.getElementById(id),clamp=THREE.MathUtils.clamp,TAU=Math.PI*2;
 const mobile=matchMedia('(pointer:coarse)').matches;
@@ -33,6 +34,7 @@ scene.add(sun,sun.target);
 const hemi=new THREE.HemisphereLight('#c6d4d0','#484438',1.65);scene.add(hemi);
 const bounce=new THREE.DirectionalLight('#a9b796',.18);bounce.position.set(12,6,22);scene.add(bounce);
 const sky=atmosphere(scene,clockUniform,mobile);
+const shafts=createLightShafts(scene,sky,clockUniform,mobile);
 const materials=await createMaterials(renderer,clockUniform,windUniform,(n,total)=>$('load-detail').textContent=`Loading forest textures · ${n} / ${total}`,mobile);
 const world=await createWorld(scene,materials,mobile,message=>$('load-detail').textContent=message);
 const trees=world.trees;
@@ -211,6 +213,7 @@ function animate(now){
  camera.position.y=THREE.MathUtils.lerp(camera.position.y,desiredY,1-Math.exp(-dt*10));yaw=THREE.MathUtils.lerp(yaw,targetYaw,1-Math.exp(-dt*12));pitch=THREE.MathUtils.lerp(pitch,targetPitch,1-Math.exp(-dt*12));camera.rotation.set(pitch,yaw,0,'YXZ');
  if(now-lastPopulationUpdate>450){if(world.update(camera))renderer.shadowMap.needsUpdate=true;lastPopulationUpdate=now;}
  shadowUpdate();sky.sky.position.copy(camera.position);
+ shafts.update(camera,sun.color,chosenMode,$('atmosphere').value,elapsed);
  camera.updateMatrixWorld();
  post.render(scene);
  if(!qualitySettled&&elapsed>8){frames++;frameTotal+=raw;if(frames>=100){
