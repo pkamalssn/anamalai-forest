@@ -16,3 +16,5 @@ recovered-forest/
 *.bundle
 !history/pre-github.bundle
 # dist contains authored source and is intentionally tracked.
+.vercel/
+.vercel
