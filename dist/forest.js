@@ -221,3 +221,10 @@ function animate(now){
 }
 requestAnimationFrame(animate);
 window.__forestInfo=world.stats;
+// Debug hook for automated screenshots. Renders one frame even when the tab is hidden.
+window.__forestDebug={
+ view(x,z,yawValue,pitchValue){stopWalking();if(x!==undefined){camera.position.x=x;camera.position.z=z;camera.position.y=height(x,z)+1.7;}if(yawValue!==undefined)targetYaw=yaw=yawValue;if(pitchValue!==undefined)targetPitch=pitch=pitchValue;camera.rotation.set(pitch,yaw,0,'YXZ');world.update(camera,true);shadowCenter.set(1e6,0,1e6);shadowUpdate();},
+ mode(name){chosenMode=modes[name];$('atmosphere').value=name;scene.fog.color.set(chosenMode.fog);scene.fog.density=chosenMode.density;sun.color.set(chosenMode.sun);sun.intensity=chosenMode.power;hemi.color.set(chosenMode.sky);hemi.intensity=chosenMode.ambient;sky.uniforms.top.value.set(chosenMode.skyTop);post.uniforms.exposure.value=chosenMode.exposure;shadowCenter.set(1e6,0,1e6);shadowUpdate();},
+ frame(){const t=performance.now();const wasHidden=document.hidden;camera.updateMatrixWorld();sky.sky.position.copy(camera.position);renderer.shadowMap.needsUpdate=true;post.render(scene);world.stats.triangles=renderer.info.render.triangles;return {ms:performance.now()-t,triangles:world.stats.triangles,calls:renderer.info.render.calls,hidden:wasHidden};},
+ camera(){return {x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw,pitch};}
+};
