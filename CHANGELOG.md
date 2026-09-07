@@ -1,5 +1,14 @@
 # Changes
 
+## Sky, light shafts and bloom · 7 September 2026
+
+- Replaced the flat sky gradient with a humid daylight sky: drifting fbm cumulus and haze bands, a sun disc with glow and forward scattering, a blue-leaning zenith, and a horizon that still follows the fog colour. The sky is rendered above 1.0 in linear HDR so crown gaps read as luminous and leaves in front of them become back-lit silhouettes.
+- Added world-space sun shafts (`dist/lib/lightshafts.js`): up to 54 instanced soft quads aligned with the light direction, placed in the crown band and seeded per 40 m cell so they stay put while walking. They are additive, depth-tested, write no depth, fade near the camera, at distance, at the beam ends and in fog, and use no screen-space sampling. Strength per atmosphere: strong in morning and evening, faint in mist, with an optional `shafts` field per mode.
+- Post pass now adds a quarter-resolution bloom (bright pass, separable blur, low additive weight; off on mobile) and a gentle tone curve with a small shadow lift, mid-tone contrast and saturation. The MSAA HDR target, ACES and the `exposure` uniform are unchanged.
+- Dust motes now wrap around the camera and brighten inside the shaft band.
+
+Validation: repository, scene and runtime simulation checks pass. Headless Chrome screenshots at 1600x900 High on an M2 Pro were inspected for up, entrance, evening and mist views; median frame time stayed between 11.5 and 11.8 ms.
+
 ## Canopy visibility · 6 September 2026
 
 - Refresh visible trees when the camera tilts up or down. Previously, distant canopy could remain culled until walking or turning sideways.

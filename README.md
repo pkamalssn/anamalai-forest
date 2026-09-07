@@ -36,7 +36,7 @@ This checks module syntax, local references, asset hashes, current text, the his
 
 The world contains 3,808 trees of mixed sizes, 18,000 fern placements, 140,000 grass clumps with nine blades each, and 6,200 shrubs. Detail and visibility change with distance. These placement totals are not the number drawn in every frame.
 
-Trees use twelve variants and three detail levels with shared crown positions. High detail uses 4K bark and leaf color maps, a 4K leaf alpha map, and 2K bark, leaf and forest-floor surface maps. Balanced uses 1K maps. Analytic height fog adds distance haze, and the final pass applies tone mapping. The old screen-space light shafts have been removed.
+Trees use twelve variants and three detail levels with shared crown positions. High detail uses 4K bark and leaf color maps, a 4K leaf alpha map, and 2K bark, leaf and forest-floor surface maps. Balanced uses 1K maps. Analytic height fog adds distance haze. Sun shafts are world-space instanced quads in the crown band, not a screen-space effect. The final pass adds a subtle bloom, a gentle tone curve and tone mapping.
 
 | File | Purpose |
 | --- | --- |
@@ -44,9 +44,10 @@ Trees use twelve variants and three detail levels with shared crown positions. H
 | `dist/lib/geometry.js` | Geometry and seeded tree placement |
 | `dist/lib/world.js` | Vegetation populations, detail selection, and scenery |
 | `dist/lib/materials.js` | Texture loading and material shaders |
-| `dist/lib/post.js` | Multisampling and tone mapping |
+| `dist/lib/post.js` | Multisampling, bloom, tone curve and tone mapping |
 | `dist/lib/fog.js` | World-space height fog |
 | `dist/lib/atmosphere.js` | Sky and suspended particles |
+| `dist/lib/lightshafts.js` | World-space sun shafts in the crown band |
 | `dist/assets/manifest.json` | Asset provenance, portable paths, and hashes |
 | `.openai/hosting.json` | Existing Site identity and static directory |
 
