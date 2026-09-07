@@ -3,6 +3,7 @@
 ## Start here
 
 1. Read `README.md`, `docs/STATUS.md`, and `CONTRIBUTING.md`.
+   Read `docs/RESUME.md` for the current task and recovery procedure.
 2. Inspect `git status`, the current branch, recent commits, and remote URLs before editing.
 3. Preserve work already present. Use a separate branch or worktree when another change is in progress.
 4. Read the files relevant to the task. Do not rewrite the stack or regenerate assets as routine cleanup.
@@ -33,6 +34,14 @@
 - Update the relevant docs in the same change. Use `CHANGELOG.md` for changes, `docs/STATUS.md` for current evidence and next work, and `README.md` for stable setup instructions.
 
 ## Finish the task
+
+- Checkpoint each coherent work slice, and at least every 15 minutes of active editing. Update `docs/RESUME.md` before committing. Mark incomplete checkpoints explicitly and record failing checks.
+- Push checkpoints to a verified private remote before beginning the next substantial slice. A local commit alone is not a durable backup. Verify the remote commit after the push.
+- If a connection is unavailable, record the exact unsynced commit and use the existing private Sites source remote when available. Report which destination remains unsynced.
+- Before context compaction or a session handoff, record the task, current branch and commit, completed work, remaining defects, validation, remote sync state, and the next concrete action. Keep this short and factual.
+- Resume from files and remote evidence. Never restart or regenerate completed work solely because the chat ended. Never promise uninterrupted execution or unlimited context.
+- Keep recovery output short. Do not print binary/base64 payloads or full remote trees into the conversation. Reuse existing blob hashes; batch text changes into one Git tree when using the connector.
+- Once the requested slice is saved and verified, deliver its live URL and PR promptly. Avoid another broad investigation unless a concrete defect remains.
 
 - Push the branch and use a PR after the initial repository import. Do not merge without authorization already present in the task or conversation.
 - Keep the initial import exception narrow: importing the existing project into the new private repo is authorized.

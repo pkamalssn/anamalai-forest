@@ -7,7 +7,7 @@
     "All surface maps use matching UVs and repeat scale.",
     "Leaf geometry samples the upper-left photographed leaflet using rotated UV coordinates; the full atlas and alpha map remain unmodified."
   ],
-  "total_texture_bytes": 11414189,
+  "total_texture_bytes": 44594433,
   "assets": [
     {
       "asset_id": "tree_bark_03",
@@ -58,6 +58,58 @@
           "bytes": 1255491,
           "sha256": "36d355a7cb1d5158aa4ae8d36792ec1a4e47434063d7d13d0c56dfeb805c237f",
           "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/tree_bark_03/tree_bark_03_nor_gl_1k.jpg"
+        },
+        {
+          "channel": "diff",
+          "filename": "tree_bark_03_diff_4k.jpg",
+          "dimensions": [
+            4096,
+            4096
+          ],
+          "image_mode": "RGB",
+          "bytes": 11934444,
+          "sha256": "7774ee067cdf2d0212882448e21bfd945b7899a667458c8891bd17f11d03536b",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/tree_bark_03/tree_bark_03_diff_4k.jpg",
+          "path": "dist/assets/tree_bark_03_diff_4k.jpg"
+        },
+        {
+          "channel": "nor_gl",
+          "filename": "tree_bark_03_nor_gl_2k.jpg",
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "image_mode": "RGB",
+          "bytes": 4726777,
+          "sha256": "b970d0f1dda9565680540d6ade9ad791fc30a126865e318606d70676027f79d7",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/tree_bark_03/tree_bark_03_nor_gl_2k.jpg",
+          "path": "dist/assets/tree_bark_03_nor_gl_2k.jpg"
+        },
+        {
+          "channel": "rough",
+          "filename": "tree_bark_03_rough_2k.jpg",
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "image_mode": "L",
+          "bytes": 1771898,
+          "sha256": "35b623b8c4daa1612e18d626adde7f8886835d417b633ffac2b0e24efec81060",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/tree_bark_03/tree_bark_03_rough_2k.jpg",
+          "path": "dist/assets/tree_bark_03_rough_2k.jpg"
+        },
+        {
+          "channel": "diff",
+          "filename": "tree_bark_03_diff_2k.jpg",
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "image_mode": "RGB",
+          "bytes": 3807797,
+          "sha256": "8e8e2f2f4cf3fb09d91203e688c4f5fd3e14b3044d45236ad1f192452f55b34c",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/tree_bark_03/tree_bark_03_diff_2k.jpg",
+          "path": "dist/assets/tree_bark_03_diff_2k.jpg"
         }
       ]
     },
@@ -110,6 +162,45 @@
           "bytes": 581919,
           "sha256": "6b7c4086fc28b7b1f11f4d04aedcc27772ce3bb894cfc00835b4637092c1bb0c",
           "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_leaves_04/forest_leaves_04_nor_gl_1k.jpg"
+        },
+        {
+          "channel": "diff",
+          "filename": "forest_leaves_04_diff_2k.jpg",
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "image_mode": "RGB",
+          "bytes": 1539210,
+          "sha256": "a4f964eb32909ef9b41dbf4000bde142995711b7b755850f6523eb4d99c4a5d4",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_04/forest_leaves_04_diff_2k.jpg",
+          "path": "dist/assets/forest_leaves_04_diff_2k.jpg"
+        },
+        {
+          "channel": "nor_gl",
+          "filename": "forest_leaves_04_nor_gl_2k.jpg",
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "image_mode": "RGB",
+          "bytes": 2187173,
+          "sha256": "4870de640c043377b2f992337477cab9ff26f915b6cd5302cf2cb41d94b0c339",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_04/forest_leaves_04_nor_gl_2k.jpg",
+          "path": "dist/assets/forest_leaves_04_nor_gl_2k.jpg"
+        },
+        {
+          "channel": "rough",
+          "filename": "forest_leaves_04_rough_2k.jpg",
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "image_mode": "L",
+          "bytes": 1227328,
+          "sha256": "80db3af88b964a24fbe3f9e2c1284c5d8426e51a0b776d8f1fca5a4e0fdd8b2f",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_04/forest_leaves_04_rough_2k.jpg",
+          "path": "dist/assets/forest_leaves_04_rough_2k.jpg"
         }
       ]
     },
@@ -289,6 +380,58 @@
           "bytes": 191418,
           "sha256": "b90d16b9f2da603c7add3e41fb3034e8752d9127090281c2b3fc76171659e661",
           "download_url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_leaves_rough_1k.jpg"
+        },
+        {
+          "channel": "leaves_diff",
+          "filename": "pachira_aquatica_01_leaves_diff_4k.jpg",
+          "dimensions": [
+            4096,
+            4096
+          ],
+          "image_mode": "RGB",
+          "bytes": 3241317,
+          "sha256": "501c7f129c70c39fdb51d04e086ba369eadc621f7b3f0cbfe6372e5295545ca2",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/pachira_aquatica_01/pachira_aquatica_01_leaves_diff_4k.jpg",
+          "path": "dist/assets/pachira_aquatica_01_leaves_diff_4k.jpg"
+        },
+        {
+          "channel": "leaves_alpha",
+          "filename": "pachira_aquatica_01_leaves_alpha_4k.png",
+          "dimensions": [
+            4096,
+            4096
+          ],
+          "image_mode": "I;16",
+          "bytes": 386562,
+          "sha256": "594dd2858acb4fe43b19f7adc0868d9959f115222f87dd999f20e1f37ba5b2b8",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Models/png/4k/pachira_aquatica_01/pachira_aquatica_01_leaves_alpha_4k.png",
+          "path": "dist/assets/pachira_aquatica_01_leaves_alpha_4k.png"
+        },
+        {
+          "channel": "leaves_nor_gl",
+          "filename": "pachira_aquatica_01_leaves_nor_gl_2k.jpg",
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "image_mode": "RGB",
+          "bytes": 1682985,
+          "sha256": "d6593780f816dd901d0bf555c417d074067ea3c4a91be8f1171a504d7789e01d",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pachira_aquatica_01/pachira_aquatica_01_leaves_nor_gl_2k.jpg",
+          "path": "dist/assets/pachira_aquatica_01_leaves_nor_gl_2k.jpg"
+        },
+        {
+          "channel": "leaves_rough",
+          "filename": "pachira_aquatica_01_leaves_rough_2k.jpg",
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "image_mode": "L",
+          "bytes": 674753,
+          "sha256": "a5b17f83c81071082e484a86057bd32b31c68d85d39f72df9f0eea0183db1e2f",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pachira_aquatica_01/pachira_aquatica_01_leaves_rough_2k.jpg",
+          "path": "dist/assets/pachira_aquatica_01_leaves_rough_2k.jpg"
         }
       ]
     }
@@ -298,5 +441,6 @@
     "source_url": "https://ambientcg.com/view?id=LeafSet001",
     "license_url": "https://docs.ambientcg.com/license/",
     "status": "Not downloaded: official CDN returned HTTP 403 / Cloudflare error 1010. Replaced by Poly Haven Pachira Aquatica leaf atlas."
-  }
+  },
+  "updated": "2026-09-06"
 }

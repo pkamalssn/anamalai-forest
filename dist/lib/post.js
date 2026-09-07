@@ -1,44 +1,120 @@
 import * as THREE from '../vendor/three.module.js';
 
+// Post pass: MSAA HDR scene target, quarter-resolution bloom, tone curve, ACES, sRGB.
+// The `exposure` uniform is the per-mode control. The other uniforms have defaults
+// and may be driven by the modes table if wanted:
+//   bloomStrength, bloomThreshold, contrast, saturation, shadowLift, hazeTint.
+// Public API is unchanged: {uniforms, target, resize(), render(world)}.
+
+const QUAD_VERTEX=`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}`;
+
+const BRIGHT_FRAGMENT=`
+  precision highp float;
+  uniform sampler2D tColor;uniform float exposure;uniform float threshold;
+  varying vec2 vUv;
+  void main(){
+    vec3 c=texture2D(tColor,vUv).rgb*exposure;
+    float l=dot(c,vec3(.2126,.7152,.0722));
+    // Soft knee so bright leaves glow gently while the sun and sky glow strongly.
+    float knee=threshold*.5;
+    float w=smoothstep(threshold-knee,threshold+knee,l);
+    gl_FragColor=vec4(c*w,1.);
+  }`;
+
+const BLUR_FRAGMENT=`
+  precision highp float;
+  uniform sampler2D tInput;uniform vec2 direction;
+  varying vec2 vUv;
+  void main(){
+    vec3 c=texture2D(tInput,vUv).rgb*.2270;
+    vec2 o1=direction*1.3846,o2=direction*3.2308;
+    c+=(texture2D(tInput,vUv+o1).rgb+texture2D(tInput,vUv-o1).rgb)*.3162;
+    c+=(texture2D(tInput,vUv+o2).rgb+texture2D(tInput,vUv-o2).rgb)*.0703;
+    gl_FragColor=vec4(c,1.);
+  }`;
+
+const COMPOSITE_FRAGMENT=`
+  precision highp float;
+  uniform sampler2D tColor;uniform sampler2D tBloom;
+  uniform float exposure;uniform float bloomStrength;uniform float contrast;uniform float saturation;uniform float shadowLift;uniform vec3 hazeTint;
+  varying vec2 vUv;
+  vec3 film(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+  void main(){
+    vec3 c=texture2D(tColor,vUv).rgb*exposure;
+    #ifdef BLOOM
+      c+=texture2D(tBloom,vUv).rgb*bloomStrength;
+    #endif
+    c=film(c);
+    // Haze diffusion lifts the deepest shadows toward the ambient tint.
+    c=c*(1.-shadowLift)+hazeTint*shadowLift*(1.-c);
+    // Mid-tone contrast pivoting on scene grey, then a small saturation lift.
+    c=pow(max(c,vec3(0.))/.18,vec3(contrast))*.18;
+    float l=dot(c,vec3(.2126,.7152,.0722));
+    c=mix(vec3(l),c,saturation);
+    c=clamp(c,0.,1.);
+    c*=1.-.06*smoothstep(.3,.82,distance(vUv,vec2(.5)));
+    c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(vec3(.0031308),c));
+    gl_FragColor=vec4(c,1.);
+  }`;
+
 export function createPost(renderer,camera,mobile){
-  const size=new THREE.Vector2();renderer.getDrawingBufferSize(size);
-  const hdr=renderer.extensions.has('EXT_color_buffer_float');
-  const target=new THREE.WebGLRenderTarget(size.x,size.y,{type:hdr?THREE.HalfFloatType:THREE.UnsignedByteType,depthBuffer:true,samples:mobile?0:2});
-  target.depthTexture=new THREE.DepthTexture(size.x,size.y,THREE.UnsignedIntType);
-  const scene=new THREE.Scene(),ortho=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
-  const uniforms={tColor:{value:target.texture},tDepth:{value:target.depthTexture},resolution:{value:size},nearPlane:{value:camera.near},farPlane:{value:camera.far},exposure:{value:1.13},sunUV:{value:new THREE.Vector2(.24,.9)},shafts:{value:.03},sunTint:{value:new THREE.Color('#f1e7cd')},aoPower:{value:mobile?.33:.47}};
-  const mat=new THREE.ShaderMaterial({uniforms,depthTest:false,depthWrite:false,toneMapped:false,vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}`,fragmentShader:`
-    precision highp float;
-    uniform sampler2D tColor;uniform sampler2D tDepth;uniform vec2 resolution;uniform float nearPlane;uniform float farPlane;uniform float exposure;uniform vec2 sunUV;uniform float shafts;uniform vec3 sunTint;uniform float aoPower;varying vec2 vUv;
-    float viewDepth(float d){return nearPlane*farPlane/(farPlane-d*(farPlane-nearPlane));}
-    vec3 film(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-    void main(){
-      vec3 c=texture2D(tColor,vUv).rgb;float rawDepth=texture2D(tDepth,vUv).r;float depth=viewDepth(rawDepth);
-      // Short-range depth comparisons add contact around bark, roots, and leaf litter.
-      float occlusion=0.;float radius=clamp(90./max(depth,1.),2.,18.);
-      for(int i=0;i<8;i++){
-        float a=float(i)*2.39996;vec2 delta=vec2(cos(a),sin(a))*radius*(.4+float(i)*.08)/resolution;
-        float neighbor=viewDepth(texture2D(tDepth,clamp(vUv+delta,vec2(0.),vec2(1.))).r);
-        float difference=depth-neighbor;
-        occlusion+=smoothstep(.06,.45,difference)*(1.-smoothstep(.65,2.4,difference));
-      }
-      c*=1.-occlusion/8.*aoPower*(1.-smoothstep(35.,90.,depth));
-      // Depth-occluded radial scattering: leaves interrupt the incoming light.
-      vec2 ray=(sunUV-vUv)*.045;vec2 p=vUv;float illumination=0.;float weight=1.;
-      for(int i=0;i<${mobile?14:22};i++){
-        p+=ray;float mask=step(.9998,texture2D(tDepth,clamp(p,vec2(.001),vec2(.999))).r);
-        illumination+=mask*weight;weight*=.965;
-      }
-      float sunVisible=1.-smoothstep(.25,1.3,distance(sunUV,vec2(.5)));
-      c+=sunTint*illumination*shafts*sunVisible;
-      c=film(c*exposure);
-      float vignette=1.-.14*smoothstep(.28,.8,distance(vUv,vec2(.5)));
-      c*=vignette;
-      c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(vec3(.0031308),c));
-      gl_FragColor=vec4(c,1.);
-    }
-  `});
-  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat));
+  const size=new THREE.Vector2();
+  renderer.getDrawingBufferSize(size);
+  const hdr=!!(renderer.extensions&&renderer.extensions.has&&renderer.extensions.has('EXT_color_buffer_float'));
+  const type=hdr?THREE.HalfFloatType:THREE.UnsignedByteType;
+  const maxSamples=renderer.capabilities&&Number.isFinite(renderer.capabilities.maxSamples)?renderer.capabilities.maxSamples:0;
+  const target=new THREE.WebGLRenderTarget(size.x,size.y,{type,depthBuffer:true,samples:Math.min(maxSamples,mobile?2:4)});
+  const bloomEnabled=!mobile;
+  const bloomScale=.25;
+  const bloomSize=new THREE.Vector2(Math.max(1,Math.round(size.x*bloomScale)),Math.max(1,Math.round(size.y*bloomScale)));
+  const bloomOptions={type,depthBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter};
+  const bloomA=bloomEnabled?new THREE.WebGLRenderTarget(bloomSize.x,bloomSize.y,bloomOptions):null;
+  const bloomB=bloomEnabled?new THREE.WebGLRenderTarget(bloomSize.x,bloomSize.y,bloomOptions):null;
+
+  const ortho=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+  const quad=new THREE.PlaneGeometry(2,2);
+  const pass=(material)=>{const s=new THREE.Scene();s.add(new THREE.Mesh(quad,material));return s;};
+
+  const uniforms={
+    tColor:{value:target.texture},
+    tBloom:{value:bloomA?bloomA.texture:null},
+    exposure:{value:1.05},
+    bloomStrength:{value:bloomEnabled?.22:0},
+    bloomThreshold:{value:.9},
+    contrast:{value:1.1},
+    saturation:{value:1.14},
+    shadowLift:{value:.035},
+    hazeTint:{value:new THREE.Color('#9fb4a6')}
+  };
+  const brightUniforms={tColor:{value:target.texture},exposure:uniforms.exposure,threshold:uniforms.bloomThreshold};
+  const blurUniforms=[{tInput:{value:bloomA?bloomA.texture:null},direction:{value:new THREE.Vector2(1/bloomSize.x,0)}},{tInput:{value:bloomB?bloomB.texture:null},direction:{value:new THREE.Vector2(0,1/bloomSize.y)}}];
+  const flat={depthTest:false,depthWrite:false,toneMapped:false,vertexShader:QUAD_VERTEX};
+  const brightScene=pass(new THREE.ShaderMaterial({...flat,uniforms:brightUniforms,fragmentShader:BRIGHT_FRAGMENT}));
+  const blurScenes=blurUniforms.map(u=>pass(new THREE.ShaderMaterial({...flat,uniforms:u,fragmentShader:BLUR_FRAGMENT})));
+  const composite=pass(new THREE.ShaderMaterial({...flat,uniforms,defines:bloomEnabled?{BLOOM:1}:{},fragmentShader:COMPOSITE_FRAGMENT}));
   renderer.info.autoReset=false;
-  return {uniforms,resize(){renderer.getDrawingBufferSize(size);target.setSize(size.x,size.y);},render(world){renderer.info.reset();renderer.setRenderTarget(target);renderer.render(world,camera);renderer.setRenderTarget(null);renderer.render(scene,ortho);},target};
+
+  return {
+    uniforms,target,
+    resize(){
+      renderer.getDrawingBufferSize(size);target.setSize(size.x,size.y);
+      if(bloomEnabled){
+        bloomSize.set(Math.max(1,Math.round(size.x*bloomScale)),Math.max(1,Math.round(size.y*bloomScale)));
+        bloomA.setSize(bloomSize.x,bloomSize.y);bloomB.setSize(bloomSize.x,bloomSize.y);
+        blurUniforms[0].direction.value.set(1/bloomSize.x,0);blurUniforms[1].direction.value.set(0,1/bloomSize.y);
+      }
+    },
+    render(world){
+      renderer.info.reset();
+      renderer.setRenderTarget(target);
+      renderer.render(world,camera);
+      if(bloomEnabled&&uniforms.bloomStrength.value>0){
+        renderer.setRenderTarget(bloomA);renderer.render(brightScene,ortho);
+        renderer.setRenderTarget(bloomB);renderer.render(blurScenes[0],ortho);
+        renderer.setRenderTarget(bloomA);renderer.render(blurScenes[1],ortho);
+      }
+      renderer.setRenderTarget(null);
+      renderer.render(composite,ortho);
+    }
+  };
 }
