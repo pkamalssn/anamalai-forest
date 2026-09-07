@@ -7,6 +7,10 @@
   },
   "scripts": {
     "check": "node scripts/check-repo.mjs",
-    "test": "node scripts/check-repo.mjs && node scripts/check-scene.mjs && node --experimental-vm-modules scripts/check-runtime.mjs"
+    "test": "node scripts/check-repo.mjs && node scripts/check-scene.mjs && node --experimental-vm-modules scripts/check-runtime.mjs",
+    "shots": "node scripts/screenshot.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.10.0"
   }
 }

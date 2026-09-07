@@ -1,5 +1,17 @@
 # Changes
 
+## Shola forest rebuild · 7 September 2026
+
+- Trees: three archetypes (emergent, canopy, understory) with buttress fins, secondary branching, dense leaf sprays from fifteen leaflet cut-outs, and compound leaf cards for distant detail levels. Bark tiles once per metre without shear.
+- Materials: per tree bark tint, moss on lower trunks and bough tops, leaf translucency against sun and sky, darker damp floor with moss patches, darker sedge and fern colours. Bark diffuse loads at 2K.
+- Lighting: green tinted ambient, stronger dappled sun, retuned morning, mist and evening modes.
+- Sky and post: procedural humid sky with clouds and sun glow, world-space instanced sun shafts, quarter resolution bloom and a tone curve.
+- Understory: bigger ferns, sedge tufts, three broad leaved shrub forms crowding the trail edges, dense litter, mossy fallen logs with ferns, epiphytic ferns on trunks, and 150 twisted lianas.
+- Tooling: `window.__forestDebug` renders on demand; `npm run shots` captures named views and frame times in a headless Chrome with a real GPU.
+- Delivery: static Vercel deployment from `dist/`. The ChatGPT Site is no longer the target.
+
+Validation: repository, geometry and runtime checks pass. Screenshots of all views were inspected on an M2 Pro at 1600x900; High detail renders about 9 million triangles at around 15 ms per frame there. Phone performance is not yet measured.
+
 ## Sky, light shafts and bloom · 7 September 2026
 
 - Replaced the flat sky gradient with a humid daylight sky: drifting fbm cumulus and haze bands, a sun disc with glow and forward scattering, a blue-leaning zenith, and a horizon that still follows the fog colour. The sky is rendered above 1.0 in linear HDR so crown gaps read as luminous and leaves in front of them become back-lit silhouettes.

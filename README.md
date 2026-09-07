@@ -2,7 +2,7 @@
 
 An explorable 3D forest inspired by Tamil Nadu's Anamalai hills. Built with Three.js, photographic material maps, and procedural vegetation.
 
-[Open the private forest](https://anamalai-forest.storyteller-kp.chatgpt.site)
+The forest deploys as a static site on Vercel from the `dist/` folder. The earlier ChatGPT Site is no longer the delivery target.
 
 Start with [current status](docs/STATUS.md). Agents must read [AGENTS.md](AGENTS.md). Contributors should follow [the Git workflow](CONTRIBUTING.md).
 
@@ -23,6 +23,16 @@ npm test
 ```
 
 This checks module syntax, local references, asset hashes, current text, the history backup, geometry, instance buffers, and app startup and controls in a simulated runtime. It does not verify GPU shader compilation, visual quality, or device frame rates.
+
+For visual checks, install the one development dependency and render the named camera views in a headless Chrome with a real GPU:
+
+```sh
+npm install
+python -m http.server 8080 --directory dist &
+npm run shots -- shots/latest --views entrance,mid,up,far --bench
+```
+
+The tool drives `window.__forestDebug`, which renders a frame on demand even in a hidden tab, and prints triangle counts, draw calls, shader errors and frame times. Look at the images before claiming a visual result.
 
 ## Controls
 
@@ -46,7 +56,9 @@ Trees use twelve variants and three detail levels with shared crown positions. H
 | `dist/lib/materials.js` | Texture loading and material shaders |
 | `dist/lib/post.js` | Multisampling, bloom, tone curve and tone mapping |
 | `dist/lib/fog.js` | World-space height fog |
-| `dist/lib/atmosphere.js` | Sky and suspended particles |
+| `dist/lib/atmosphere.js` | Procedural sky, sun glow and suspended particles |
+| `dist/lib/lightshafts.js` | World-space sun shafts |
+| `scripts/screenshot.mjs` | Headless screenshot and frame time tool |
 | `dist/lib/lightshafts.js` | World-space sun shafts in the crown band |
 | `dist/assets/manifest.json` | Asset provenance, portable paths, and hashes |
 | `.openai/hosting.json` | Existing Site identity and static directory |
