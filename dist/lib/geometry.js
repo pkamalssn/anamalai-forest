@@ -10,12 +10,12 @@ export function height(x,z) {
   return .7*Math.sin(z*.042)+.22*Math.cos(z*.13)+rise*(1.1*Math.sin(x*.085+z*.032)+.65*Math.cos(x*.18-z*.062)+1.2)+.065*Math.sin(x*1.8+z*.7)*rise;
 }
 
-class GeometryBuilder {
+export class GeometryBuilder {
   constructor(){this.p=[];this.n=[];this.u=[];this.c=[];this.i=[];}
   vertex(p,n,u,c=[1,1,1]){const i=this.p.length/3;this.p.push(...p);this.n.push(...n);this.u.push(...u);this.c.push(...c);return i;}
   tri(a,b,c){this.i.push(a,b,c);}
   geometry(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(this.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));g.setIndex(this.i);g.computeBoundingSphere();return g;}
-  tube(points,radii,sides=8,segments=12,moss=0,uvScale=1){
+  tube(points,radii,sides=8,segments=12,moss=0,uvScale=1,twist=0){
     const curve=new THREE.CatmullRomCurve3(points);const frames=curve.computeFrenetFrames(segments,false);const base=this.p.length/3;
     // Bark tiles once per metre around and along the tube so the texture never shears.
     const around=Math.max(1,Math.round(Math.PI*2*radii[0]*uvScale));
@@ -26,7 +26,7 @@ class GeometryBuilder {
       for(let k=0;k<=sides;k++){
         const theta=k/sides*Math.PI*2;
         const normal=frames.normals[j].clone().multiplyScalar(Math.cos(theta)).addScaledVector(frames.binormals[j],Math.sin(theta));
-        const wobble=1+.09*Math.sin(theta*5+t*9)+.035*Math.cos(theta*9-t*5);
+        const wobble=twist?1+twist*Math.sin(theta*3+t*segments*1.9)+.08*Math.cos(theta*7-t*6):1+.09*Math.sin(theta*5+t*9)+.035*Math.cos(theta*9-t*5);
         const v=p.clone().addScaledVector(normal,radius*wobble);
         const shade=1-THREE.MathUtils.clamp((1-p.y/3)*moss,0,.25);
         this.vertex(v.toArray(),normal.toArray(),[k/sides*around,distance*uvScale],[shade*.96,shade,shade*.9]);
@@ -195,52 +195,92 @@ function fin(builder,angle,innerRadius,finHeight,finLength,steps){
   }
 }
 
-export function fernGeometry(detail=1){
-  const g=new GeometryBuilder(),rng=random(117);const fronds=detail?9:6;
+export function fernGeometry(detail=1,variant=0){
+  const g=new GeometryBuilder(),rng=random(117+variant*53);const fronds=detail?11:7;
+  const size=[1,.72,1.35][variant%3];
   for(let f=0;f<fronds;f++){
-    const a=f/fronds*Math.PI*2+rng()*.35,length=.65+rng()*.5;
-    const arch=.43+rng()*.19;
-    const point=t=>V(Math.cos(a)*t*length,.08+Math.sin(t*Math.PI*.83)*arch,Math.sin(a)*t*length);
-    if(detail)g.tube([point(0),point(.4),point(.7),point(1)],[.009,.008,.004,.001],3,7);
-    const pairs=detail?17:10;
+    const a=f/fronds*Math.PI*2+rng()*.4,length=(.8+rng()*.6)*size;
+    const arch=(.42+rng()*.22)*size;
+    const point=t=>V(Math.cos(a)*t*length,.06+Math.sin(t*Math.PI*.8)*arch,Math.sin(a)*t*length);
+    if(detail)g.tube([point(0),point(.4),point(.7),point(1)],[.011,.009,.005,.001],3,7,0,4);
+    const pairs=detail?14:9;
     for(let j=1;j<=pairs;j++){
-      const t=j/(pairs+1),p=point(t),leafLength=(.035+.19*Math.sin(t*Math.PI))*(1-t*.32);
-      for(const side of [-1,1])g.leaf(p,[.07,a+side*1.04,side*.18],leafLength,leafLength*.29,1,[.84+rng()*.12,.9+rng()*.1,.72+rng()*.12]);
+      const t=j/(pairs+1),p=point(t),leafLength=(.05+.24*Math.sin(t*Math.PI))*(1-t*.3)*size;
+      const shade=.62+rng()*.2;
+      for(const side of [-1,1])g.leaf(p,[.1,a+side*1.1,side*.25],leafLength,leafLength*.3,0,[shade*.88,shade+.12,shade*.66],4+((j+f)%3)*5);
     }
   }
   return g.geometry();
 }
 
+// Sedge tufts: long narrow drooping blades in a dark green.
 export function grassGeometry(blades=9){
   const rng=random(818),g=new GeometryBuilder();
   for(let i=0;i<blades;i++){
-    const a=rng()*Math.PI*2,len=.12+rng()*.36,bend=.08+rng()*.2,wide=.009+rng()*.016;
-    const x=(rng()-.5)*.17,z=(rng()-.5)*.17,base=g.p.length/3;
-    for(let j=0;j<=3;j++){
-      const t=j/3,cx=x+Math.cos(a)*bend*t*t,cz=z+Math.sin(a)*bend*t*t,y=len*t;
-      const w=wide*(1-t);
-      for(const s of [-1,1])g.vertex([cx+Math.sin(a)*w*s,y,cz-Math.cos(a)*w*s],[Math.cos(a)*.24,.94,Math.sin(a)*.24],[(s+1)/2,t],[.53+t*.2,.65+t*.25,.35+t*.15]);
-      if(j<3){const b=base+j*2;g.tri(b,b+2,b+1);g.tri(b+1,b+2,b+3);}
+    const a=rng()*Math.PI*2,len=.22+rng()*.42,bend=.15+rng()*.28,wide=.006+rng()*.01;
+    const x=(rng()-.5)*.14,z=(rng()-.5)*.14,base=g.p.length/3;
+    for(let j=0;j<=4;j++){
+      const t=j/4,cx=x+Math.cos(a)*bend*t*t,cz=z+Math.sin(a)*bend*t*t,y=len*t*(1-t*t*.25);
+      const w=wide*(1-t*.85);
+      for(const s of [-1,1])g.vertex([cx+Math.sin(a)*w*s,y,cz-Math.cos(a)*w*s],[Math.cos(a)*.24,.94,Math.sin(a)*.24],[(s+1)/2,t],[.36+t*.24,.5+t*.28,.24+t*.14]);
+      if(j<4){const b=base+j*2;g.tri(b,b+2,b+1);g.tri(b+1,b+2,b+3);}
     }
   }
   return g.geometry();
 }
 
+// Broad leaved understory shrubs in three forms: a low rosette, a tall whorled shrub and a spreading bush.
 export function shrubGeometry(variant=0){
-  const rng=random(923+variant),g=new GeometryBuilder(),stem=new GeometryBuilder();
-  const h=.6+rng()*1.4;
-  stem.tube([V(0,0,0),V(.08,h*.5,.03),V(.04,h,.12)],[.019,.012,.004],4,5);
-  for(let i=0;i<19;i++){
-    const y=.15+i/19*h,a=i*2.39,l=.2+rng()*.32;
-    const p=V(Math.cos(a)*l*.55,y,Math.sin(a)*l*.55);
-    g.leaf(p,[-.2,a,.05],l*1.5,l*.6,2,[.68+rng()*.2,.85+rng()*.15,.52+rng()*.2]);
+  const rng=random(923+variant*71),g=new GeometryBuilder(),stem=new GeometryBuilder();
+  const form=variant%3;
+  const h=form===0?.55+rng()*.35:form===1?1.4+rng()*1.0:.9+rng()*.7;
+  const stems=form===2?3:1;
+  for(let sIdx=0;sIdx<stems;sIdx++){
+    const sa=sIdx/stems*Math.PI*2,lean=form===2?.35:.08;
+    const top=V(Math.cos(sa)*lean*h,h,Math.sin(sa)*lean*h);
+    stem.tube([V(0,0,0),V(Math.cos(sa)*lean*h*.5+.03,h*.5,Math.sin(sa)*lean*h*.5),top],[.03,.02,.006],5,5,0,3);
+    const count=form===0?9:form===1?24:14;
+    for(let i=0;i<count;i++){
+      const t=form===0?.15+rng()*.2:.2+(i/count)*.8,y=t*h;
+      const a=i*2.39+sa+rng()*.4,l=(form===0?.45:form===1?.34:.4)*(1+rng()*.5)*(form===0?1:1.1-t*.4);
+      const origin=V(top.x*t,y,top.z*t);
+      const tilt=form===0?-.55:-.25-t*.35;
+      const p=origin.clone().add(V(Math.cos(a)*l*.5,l*.12,Math.sin(a)*l*.5));
+      const shade=.55+rng()*.25;
+      g.leaf(p,[tilt,Math.PI/2-a,rng()*.3-.15],l*1.6,l*.7,2,[shade*.86,shade+.08,shade*.62],[0,1,5,6,10,11][Math.floor(rng()*6)]);
+    }
   }
   return {wood:stem.geometry(),leaves:g.geometry()};
 }
 
 export function litterGeometry(){
   const g=new GeometryBuilder(),rng=random(712);
-  for(let i=0;i<5;i++)g.leaf(V((rng()-.5)*.45,.02+rng()*.02,(rng()-.5)*.45),[rng()*.25,rng()*Math.PI*2,rng()*.2],.09+rng()*.12,.055+rng()*.04,1,[.9,.83,.59]);
+  for(let i=0;i<9;i++){
+    const shade=.55+rng()*.35;
+    g.leaf(V((rng()-.5)*.6,.015+rng()*.03,(rng()-.5)*.6),[rng()*.35,rng()*Math.PI*2,rng()*.3-.15],.11+rng()*.16,.06+rng()*.06,1,[shade,shade*.78,shade*.5],Math.floor(rng()*LEAFLETS.length));
+  }
+  return g.geometry();
+}
+
+// Liana templates. Instances are stretched between crowns, dropped to the ground, or wound around trunks.
+export function lianaGeometry(kind=0,seed=0){
+  const g=new GeometryBuilder(),rng=random(4451+seed*17);
+  const r0=.045+rng()*.05;
+  if(kind===0){
+    // Span from (0,0,0) to (1,0,0) sagging below both ends.
+    const sag=.25+rng()*.3,points=[];
+    for(let i=0;i<=6;i++){const t=i/6;points.push(V(t,-sag*4*t*(1-t)*(1+.2*Math.sin(t*9+seed)),.08*Math.sin(t*7+seed)*(1-t)*t*4));}
+    g.tube(points,[r0*.7,r0,r0*.9,r0*.6],6,26,.3,3,.35);
+  }else if(kind===1){
+    // Hang from (0,1,0) to the ground at (0,0,0) with a lazy curve.
+    const sway=.12+rng()*.25;
+    g.tube([V(0,1,0),V(sway,.62,sway*.5),V(-sway*.4,.28,sway),V(sway*.3,0,-sway*.2)],[r0*.5,r0*.9,r0,r0*.8],6,22,.4,3,.35);
+  }else{
+    // Spiral three turns around a unit cylinder.
+    const points=[];const turns=2.5+rng();
+    for(let i=0;i<=14;i++){const t=i/14,a=t*Math.PI*2*turns;points.push(V(Math.cos(a),t,Math.sin(a)));}
+    g.tube(points,[r0*.6,r0,r0*.9,r0*.5],5,34,.4,3,.35);
+  }
   return g.geometry();
 }
 
