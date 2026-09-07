@@ -162,11 +162,15 @@ export function treeGeometry(variant,lod=0){
           if(lod===0)foliage.leaf(p,rotation,leafLength,width,arch.leafDetail,tint,leaflet);
           else if(lod===1&&i%3===0)foliage.leaf(p,rotation,leafLength*1.5,width*1.5,1,tint,leaflet);
         }
-        const cardRotation=[r(-1.1,.2),r(0,Math.PI*2),r(-.5,.5)],cardSize=spray*r(2.1,2.7),cardTint=r(.82,1.05);
-        if(lod===1)foliage.card(twigEnd.clone().add(V(0,.12,0)),cardRotation,cardSize,[cardTint*.92,cardTint,cardTint*.82],cluster);
+        const cardRotation=[r(-1.1,.2),r(0,Math.PI*2),r(-.5,.5)],cardSize=spray*r(1.6,2.0),cardTint=r(.82,1.05);
+        const cardTintB=[cardTint*.9,cardTint*.97,cardTint*.8],cardOffset=V(r(-.3,.3),r(.2,.5),r(-.3,.3)),cardRotationB=[cardRotation[0]-.5,cardRotation[1]+1.7,cardRotation[2]];
+        if(lod===1){
+          foliage.card(twigEnd.clone().add(V(0,.12,0)),cardRotation,cardSize,[cardTint*.92,cardTint,cardTint*.82],cluster);
+          foliage.card(twigEnd.clone().add(cardOffset),cardRotationB,cardSize*.9,cardTintB,(cluster+1)%3);
+        }
         if(lod===2){
-          foliage.card(twigEnd.clone().add(V(0,.1,0)),cardRotation,cardSize*1.35,[cardTint*.92,cardTint,cardTint*.82],cluster);
-          foliage.card(twigEnd.clone().add(V(.2,.5,-.1)),[cardRotation[0]-.5,cardRotation[1]+1.7,cardRotation[2]],cardSize*1.2,[cardTint*.9,cardTint*.97,cardTint*.8],(cluster+1)%3);
+          foliage.card(twigEnd.clone().add(V(0,.1,0)),cardRotation,cardSize*1.4,[cardTint*.92,cardTint,cardTint*.82],cluster);
+          foliage.card(twigEnd.clone().add(cardOffset),cardRotationB,cardSize*1.25,cardTintB,(cluster+1)%3);
         }
       }
     }
