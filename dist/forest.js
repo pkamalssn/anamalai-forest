@@ -11,7 +11,7 @@ const mobile=matchMedia('(pointer:coarse)').matches;
 const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
 installHeightFog();
 const scene=new THREE.Scene();
-scene.fog=new THREE.FogExp2('#aebaae',.009);
+scene.fog=new THREE.FogExp2('#b3bfa9',.011);
 const camera=new THREE.PerspectiveCamera(mobile?68:63,innerWidth/innerHeight,.08,280);
 camera.rotation.order='YXZ';
 let renderer;
@@ -24,23 +24,23 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 $('forest').appendChild(renderer.domElement);
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();$('error').hidden=false;$('error-detail').textContent='The graphics connection paused. Close other graphics-heavy tabs, then reload the forest.';});
 const clockUniform={value:0},windUniform={value:1};
-const sun=new THREE.DirectionalLight('#fff2d3',2.25);
+const sun=new THREE.DirectionalLight('#fff0cc',2.6);
 sun.position.set(-33,46,-45);sun.target.position.set(0,0,0);sun.castShadow=true;
 sun.shadow.mapSize.set(mobile?2048:4096,mobile?2048:4096);
 Object.assign(sun.shadow.camera,{left:-44,right:44,top:48,bottom:-48,near:1,far:150});
-sun.shadow.bias=-.00015;sun.shadow.normalBias=.038;sun.shadow.radius=2;
+sun.shadow.bias=-.0002;sun.shadow.normalBias=.05;sun.shadow.radius=2.5;
 scene.add(sun,sun.target);
-const hemi=new THREE.HemisphereLight('#c6d4d0','#484438',1.65);scene.add(hemi);
-const bounce=new THREE.DirectionalLight('#a9b796',.18);bounce.position.set(12,6,22);scene.add(bounce);
+const hemi=new THREE.HemisphereLight('#b9cdb0','#2f3a24',1.15);scene.add(hemi);
+const bounce=new THREE.DirectionalLight('#9fb287',.22);bounce.position.set(12,6,22);scene.add(bounce);
 const sky=atmosphere(scene,clockUniform,mobile);
 const materials=await createMaterials(renderer,clockUniform,windUniform,(n,total)=>$('load-detail').textContent=`Loading forest textures · ${n} / ${total}`,mobile);
 const world=await createWorld(scene,materials,mobile,message=>$('load-detail').textContent=message);
 const trees=world.trees;
 const post=createPost(renderer,camera,mobile);
 const modes={
- morning:{fog:'#aebaae',density:.009,sun:'#fff2d3',power:2.25,sky:'#c6d4d0',ambient:1.65,exposure:1.08,wind:1,pos:[-33,46,-45],skyTop:'#9fb4b4'},
- mist:{fog:'#aebcba',density:.027,sun:'#d5e2e0',power:1.05,sky:'#c8d6d1',ambient:1.65,exposure:1.05,wind:.55,pos:[-30,51,-42],skyTop:'#a7b9b9'},
- evening:{fog:'#b4af94',density:.012,sun:'#ffd29b',power:2.65,sky:'#b4bcb6',ambient:1.4,exposure:1.08,wind:.85,pos:[-43,33,-45],skyTop:'#a5b8b8'}
+ morning:{fog:'#b3bfa9',density:.011,sun:'#fff0cc',power:2.6,sky:'#b9cdb0',ambient:1.15,exposure:1.05,wind:1,pos:[-33,46,-45],skyTop:'#9db7c2',shafts:1},
+ mist:{fog:'#b7c1b4',density:.03,sun:'#dbe4dc',power:1.1,sky:'#c3d1c4',ambient:1.25,exposure:1.02,wind:.55,pos:[-30,51,-42],skyTop:'#b2c0bd',shafts:.25},
+ evening:{fog:'#b6ad8e',density:.013,sun:'#ffc98a',power:3.0,sky:'#b3b9a2',ambient:.95,exposure:1.06,wind:.85,pos:[-43,30,-45],skyTop:'#c2b9a4',shafts:1.3}
 };
 let chosenMode=modes.morning;
 let qualityChoice=mobile?'balanced':'high';
@@ -226,5 +226,6 @@ window.__forestDebug={
  view(x,z,yawValue,pitchValue){stopWalking();if(x!==undefined){camera.position.x=x;camera.position.z=z;camera.position.y=height(x,z)+1.7;}if(yawValue!==undefined)targetYaw=yaw=yawValue;if(pitchValue!==undefined)targetPitch=pitch=pitchValue;camera.rotation.set(pitch,yaw,0,'YXZ');world.update(camera,true);shadowCenter.set(1e6,0,1e6);shadowUpdate();},
  mode(name){chosenMode=modes[name];$('atmosphere').value=name;scene.fog.color.set(chosenMode.fog);scene.fog.density=chosenMode.density;sun.color.set(chosenMode.sun);sun.intensity=chosenMode.power;hemi.color.set(chosenMode.sky);hemi.intensity=chosenMode.ambient;sky.uniforms.top.value.set(chosenMode.skyTop);post.uniforms.exposure.value=chosenMode.exposure;shadowCenter.set(1e6,0,1e6);shadowUpdate();},
  frame(){const t=performance.now();const wasHidden=document.hidden;camera.updateMatrixWorld();sky.sky.position.copy(camera.position);renderer.shadowMap.needsUpdate=true;post.render(scene);world.stats.triangles=renderer.info.render.triangles;return {ms:performance.now()-t,triangles:world.stats.triangles,calls:renderer.info.render.calls,hidden:wasHidden};},
- camera(){return {x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw,pitch};}
+ camera(){return {x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw,pitch};},
+ renderer,scene,materials
 };

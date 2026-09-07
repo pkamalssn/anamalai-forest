@@ -93,7 +93,7 @@ for (const mobile of [false, true]) {
   assert.equal(element('error').hidden, true);
   assert.equal(element('loading').style.opacity, '0');
   assert(loaded.length === 16 && shaderHooks > 0);
-  assert(loaded.some(url => url.endsWith(`tree_bark_03_diff_${mobile ? '1k' : '4k'}.jpg`)));
+  assert(loaded.some(url => url.endsWith(`tree_bark_03_diff_${mobile ? '1k' : '2k'}.jpg`)));
   let now = performance.now();
   const frame = () => {assert(frames.length > 0); frames.shift()(now += 16.67);};
   frame(); frame();
@@ -111,7 +111,7 @@ for (const mobile of [false, true]) {
   const mats = await createMaterials(new Renderer(), {value: 0}, {value: 1}, null, false);
   const pending = mats.setDetail('balanced');
   await mats.setDetail('high'); await pending;
-  assert(mats.wood.map.name.endsWith('_diff_4k.jpg'), 'A stale request overrode the latest quality choice');
+  assert(mats.wood.map.name.endsWith('_diff_2k.jpg'), 'A stale request overrode the latest quality choice');
   await mats.setDetail('balanced');
   assert(mats.leafDepth.alphaMap === mats.leaves.alphaMap, 'Leaf shadows use a stale alpha map');
   console.log(`${mobile ? 'Mobile' : 'Desktop'} app simulation passed: startup, frames, atmospheres, walking, reset, quality changes and texture race.`);

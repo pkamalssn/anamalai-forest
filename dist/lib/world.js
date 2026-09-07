@@ -104,7 +104,7 @@ export async function createWorld(scene,materials,mobile,progress){
       const distance=Math.hypot(t.x-lastX,t.z-lastZ);
       if(distance>(mobile?132:162))continue;
       if(distance>65&&!frustum.intersectsSphere(t.bounds))continue;
-      const lod=distance<(mobile?22:30)*quality?0:distance<(mobile?52:65)*quality?1:2;
+      const lod=distance<(mobile?18:24)*quality?0:distance<(mobile?48:60)*quality?1:2;
       const b=batchTrees[t.variant*3+lod];if(b.count>=800)continue;
       b.wood.setMatrixAt(b.count,t.matrix);b.leaves.setMatrixAt(b.count,t.matrix);b.count++;active++;
     }
