@@ -80,3 +80,7 @@ Textures are CC0 assets from Poly Haven. See [asset sources](ASSET_SOURCES.md). 
 [Resume instructions](docs/RESUME.md) record the active task and recovery procedure. Agents checkpoint and push coherent work slices, at most 15 minutes apart during active editing. A chat interruption can still occur; the repo holds the task state needed to continue.
 
 The [original history bundle](history/README.md) preserves the first two source commits and the prototype tag. Future changes use normal Git history and pull requests. GitHub sync and Site deployment are separate actions.
+
+## License
+
+Copyright (c) 2026 KP Labs. All rights reserved. See LICENSE.
