@@ -4,7 +4,7 @@ Updated: 7 September 2026.
 
 ## Where things are
 
-- Branch: `main` on `pkamalssn/anamalai-forest` (private) at `8cac05b`. Local checkout: `/Users/kp/Projects/forest_kp`.
+- Branch: `main` on `pkamalssn/anamalai-forest` at `d165e56`, plus the public-readiness cleanup on `chore/public-cleanup`.
 - The branch holds the complete visual rebuild: tree archetypes with buttresses, dense crowns, moss and per tree bark tint, leaf translucency, procedural sky, sun shafts, bloom, and a dense understory with epiphytes and lianas.
 - Live at https://anamalai-forest.vercel.app on Vercel (project `anamalai-forest`, account pkamalssn). Deploy with `vercel deploy --prod --yes` from the repository root; the project is linked through `.vercel/`, which is not tracked.
 

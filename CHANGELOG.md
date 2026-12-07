@@ -1,5 +1,9 @@
 # Changes
 
+## Public readiness cleanup
+
+- Added a live forest link and screenshot to the README, and removed a machine-local path from the handoff notes.
+
 ## Shola forest rebuild · 7 September 2026
 
 - Trees: three archetypes (emergent, canopy, understory) with buttress fins, secondary branching, dense leaf sprays from fifteen leaflet cut-outs, and compound leaf cards for distant detail levels. Bark tiles once per metre without shear.
