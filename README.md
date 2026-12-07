@@ -2,7 +2,11 @@
 
 An explorable 3D forest inspired by Tamil Nadu's Anamalai hills. Built with Three.js, photographic material maps, and procedural vegetation.
 
-The forest deploys as a static site on Vercel from the `dist/` folder. The earlier ChatGPT Site is no longer the delivery target.
+**[Explore the live forest](https://anamalai-forest.vercel.app)**
+
+![The forest trail in morning light](docs/screenshot.png)
+
+The forest deploys as a static site on Vercel from the `dist/` folder.
 
 Start with [current status](docs/STATUS.md). Agents must read [AGENTS.md](AGENTS.md). Contributors should follow [the Git workflow](CONTRIBUTING.md).
 

@@ -15,6 +15,8 @@ Updated: 7 September 2026.
 
 ## Validation
 
+On 7 December 2026, the live entrance view was captured and inspected at 1600x900 in headless Linux Chrome using SwiftShader. This is visual evidence for that view only, not a device performance test. The capture is in `docs/screenshot.png`.
+
 Passed locally on 7 September 2026: `node scripts/check-repo.mjs`, `node scripts/check-scene.mjs` and `node --experimental-vm-modules scripts/check-runtime.mjs`.
 
 Visual evidence: every named view (entrance, mid, up, side, far, evening, mist) was rendered with `npm run shots` in a headless Chrome on an Apple M2 Pro at 1600x900 and inspected. High detail draws about 9 million triangles in about 15 ms per frame there; Balanced about 13 ms at the same pixel ratio, and much less on a Retina display where its pixel ratio is lower. Shader compile errors are printed by the tool and there were none in the final run.
